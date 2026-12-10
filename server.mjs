@@ -40,7 +40,7 @@ async function deliver(){
       const order=JSON.parse(row.payload);
       const [branch,cc]=branches[row.branch];
       const body=['Meher, please Reply all with approval or requested changes. Tushar handles logistics and Anjali coordinates release. Keep the branch copied on updates.',branch,...Object.entries(order).map(([k,v])=>k+': '+(v||'Not supplied'))].join('\n\n');
-      const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':row.id},body:JSON.stringify({from:process.env.ORDER_FROM,to:team,cc:[cc],reply_to:team[0],subject:('Order approval | '+branch+' | '+order.Reference).replace(/[\r\n]/g,' '),text:body}),signal:AbortSignal.timeout(10000)});
+      const response=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+process.env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':row.id},body:JSON.stringify({from:process.env.ORDER_FROM,to:['tbax2002@gmail.com'],reply_to:'tbax2002@gmail.com',subject:('Order approval | '+branch+' | '+order.Reference).replace(/[\r\n]/g,' '),text:body}),signal:AbortSignal.timeout(10000)});
       if(response.ok) db.prepare('UPDATE orders SET sent=1 WHERE id=?').run(row.id);
       else {console.error('Email delivery pending; provider HTTP',response.status);break;}
     }
